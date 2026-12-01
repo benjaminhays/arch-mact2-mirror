@@ -1,4 +1,3 @@
-# Mirror from rsync://mirror.funami.tech/arch-mact2 every 1 hour and upload to GitHub release in NoaHimesaka1873/arch-mact2-mirror repository
 name: Mirror
 
 on:
@@ -17,9 +16,9 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: ${{ github.workspace }}/repo
-          key: arch-mact2 
+          key: arch-mact2
           fail-on-cache-miss: false
-      
+
       - name: Delete Cache
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -30,11 +29,12 @@ jobs:
       - name: Download
         run: |
           rsync -avz --delete rsync://mirror.funami.tech/arch-mact2/ ${{ github.workspace }}/repo
+          gh release download --clobber -R benjaminhays/linux-t2-arch --pattern '*.zst' -D ${{ github.workspace }}/repo
 
       - name: Save Cache
         uses: actions/cache/save@v4
         with:
-          path: ${{ github.workspace }}/repo 
+          path: ${{ github.workspace }}/repo
           key: arch-mact2
 
       - name: Upload
@@ -42,6 +42,6 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           cd ${{ github.workspace }}/repo/os/x86_64
-          gh release upload release ./* --clobber -R NoaHimesaka1873/arch-mact2-mirror
+          gh release upload release ./* --clobber -R benjaminhays/arch-mact2-mirror
 
 
